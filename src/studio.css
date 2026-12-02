@@ -121,3 +121,16 @@ html:has(.studio-design), body:has(.studio-design) { background: #121013; color-
   .page.studio-design .introduction { align-items: flex-start; }
   .page.studio-design .intro-copy { width: 100%; }
 }
+
+
+/* Monthly availability is managed with schedule_1 through schedule_12 in Sheets. */
+.page.studio-design .schedule-legend { margin: 0 0 20px; color: #bfb0b5; }
+.schedule-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; margin: 0; padding: 0; list-style: none; }
+.schedule-month { display: flex; align-items: center; gap: 20px; min-width: 0; padding: 16px 0; border-bottom: 1px solid var(--studio-line); font-size: 18px; font-weight: 700; }
+.schedule-label { flex: 0 0 3em; }
+.schedule-slots { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.schedule-slot { color: #bfb0b5; line-height: 1.4; }
+.schedule-slot.booked { color: var(--accent-color); }
+@media (max-width: 560px) {
+  .schedule-months { grid-template-columns: minmax(0, 1fr); }
+}

@@ -47,6 +47,13 @@ const pageStyle = computed(() => {
     '--accent-border': validColor(valueOf('accent_border')) || '#91354a',
   };
 });
+
+const scheduleMonths = computed(() => Array.from({ length: 12 }, (_, index) => {
+  const month = index + 1;
+  const slots = [...String(valueOf('schedule_' + month) ?? '')].filter(slot => slot === '●' || slot === '○');
+  return { month, slots, booked: slots.filter(slot => slot === '●').length };
+}).filter(entry => entry.slots.length));
+
 const processSteps = computed(() => {
   const steps = new Map();
   for (const item of items.value) {
@@ -140,7 +147,7 @@ const mediaSections = computed(() => categories.map(category => {
     if (work.gifVariants.length) work.gif = work.gifVariants[0].src;
   }
   return { ...category, works: [...works.values()].sort((a, b) => a.number - b.number).map(work => ({ ...work, dateStyle: styleFor(category.type + '_' + work.number + '_date'), descriptionStyle: styleFor(category.type + '_' + work.number + '_description') })) };
-}).filter(category => category.type === 'broadcast' || category.works.some(work => work.gif || work.youtube)).map((category, index) => ({ ...category, number: String(index + 2).padStart(2, '0') })));
+}).filter(category => category.type === 'broadcast' || category.works.some(work => work.gif || work.youtube)).map((category, index) => ({ ...category, number: String(index + 1).padStart(2, '0') })));
 
 const featuredGif = computed(() => safeUrl(valueOf('FEATURED_WORK_GIF')));
 
@@ -224,8 +231,44 @@ onMounted(load);
       <div class="information-card"><SkeletonLines v-if="loading" /><p v-else :style="styleFor('about')">{{ about }}</p></div>
     </section>
 
+    <section v-for="category in mediaSections" :key="category.type" class="section studio-work" :aria-labelledby="category.type + '-heading'">
+      <header class="section-heading category-heading">
+        <span class="number">{{ category.number }}</span>
+        <h2 :id="category.type + '-heading'">{{ category.label }}</h2>
+        <div class="media-switch" role="group" :aria-label="category.label + ' 표시 형식'">
+          <button v-for="kind in ['gif', 'youtube']" :key="kind" type="button"
+            :aria-pressed="selectedMedia[category.type] === kind"
+            :aria-controls="category.type + '-media'"
+            @click="selectedMedia[category.type] = kind">{{ kind === 'gif' ? 'GIF' : 'YOUTUBE' }}</button>
+        </div>
+      </header>
+      <div :id="category.type + '-media'">
+        <MediaCarousel :key="category.type"
+          :works="category.works" :pending="loading"
+          :kind="selectedMedia[category.type]" :label="category.label" />
+      </div>
+    </section>
+    <section class="section studio-schedule" aria-labelledby="schedule-heading">
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 1).padStart(2, '0') }}</span><h2 id="schedule-heading">작업일정</h2></header>
+      <div class="information-card schedule-card">
+        <SkeletonLines v-if="loading" :lines="3" />
+        <template v-else-if="scheduleMonths.length">
+          <p class="schedule-legend">● 예약 완료 · ○ 예약 가능</p>
+          <ul class="schedule-months">
+            <li v-for="entry in scheduleMonths" :key="entry.month" class="schedule-month">
+              <span class="schedule-label">{{ entry.month }}월</span>
+              <span class="schedule-slots" role="img" :aria-label="'전체 ' + entry.slots.length + '슬롯 중 예약 완료 ' + entry.booked + '개, 예약 가능 ' + (entry.slots.length - entry.booked) + '개'">
+                <span v-for="(slot, index) in entry.slots" :key="index" class="schedule-slot" :class="{ booked: slot === '●' }" aria-hidden="true">{{ slot }}</span>
+              </span>
+            </li>
+          </ul>
+        </template>
+        <p v-else>작업일정을 준비 중입니다.</p>
+      </div>
+    </section>
+
     <section class="section studio-process" aria-labelledby="process-heading">
-      <header class="section-heading"><span class="number">01</span><h2 id="process-heading">작업 진행 방식</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 2).padStart(2, '0') }}</span><h2 id="process-heading">작업 진행 방식</h2></header>
       <div class="information-card process-card">
         <div v-if="loading" class="process-steps" style="--step-count: 5" aria-busy="true">
           <div v-for="step in 5" :key="step" class="process-step"><SkeletonLines :lines="2" /></div>
@@ -248,32 +291,15 @@ onMounted(load);
       </div>
     </section>
 
-    <section v-for="category in mediaSections" :key="category.type" class="section studio-work" :aria-labelledby="category.type + '-heading'">
-      <header class="section-heading category-heading">
-        <span class="number">{{ category.number }}</span>
-        <h2 :id="category.type + '-heading'">{{ category.label }}</h2>
-        <div class="media-switch" role="group" :aria-label="category.label + ' 표시 형식'">
-          <button v-for="kind in ['gif', 'youtube']" :key="kind" type="button"
-            :aria-pressed="selectedMedia[category.type] === kind"
-            :aria-controls="category.type + '-media'"
-            @click="selectedMedia[category.type] = kind">{{ kind === 'gif' ? 'GIF' : 'YOUTUBE' }}</button>
-        </div>
-      </header>
-      <div :id="category.type + '-media'">
-        <MediaCarousel :key="category.type"
-          :works="category.works" :pending="loading"
-          :kind="selectedMedia[category.type]" :label="category.label" />
-      </div>
-    </section>
     <section class="section" aria-labelledby="collaborators-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 2).padStart(2, '0') }}</span><h2 id="collaborators-heading">협업작가</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 3).padStart(2, '0') }}</span><h2 id="collaborators-heading">협업작가</h2></header>
       <div v-if="loading" class="information-card"><SkeletonLines /></div>
       <div v-else class="collaborators-list">
         <CollaboratorCard v-for="artist in collaborators" :key="artist.id" :artist="artist" />
       </div>
     </section>
     <section class="section" aria-labelledby="pricing-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 3).padStart(2, '0') }}</span><h2 id="pricing-heading">가격 안내</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 4).padStart(2, '0') }}</span><h2 id="pricing-heading">가격 안내</h2></header>
       <div class="information-card pricing-card">
         <table class="price-table" aria-labelledby="pricing-heading">
           <thead><tr><th scope="col">항목</th><th scope="col">가격</th></tr></thead>
@@ -296,12 +322,12 @@ onMounted(load);
       </div>
     </section>
     <section class="section" aria-labelledby="application-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 4).padStart(2, '0') }}</span><h2 id="application-heading">신청양식</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 5).padStart(2, '0') }}</span><h2 id="application-heading">신청양식</h2></header>
       <div v-if="loading" class="information-card"><SkeletonLines /></div>
       <ApplicationForm v-else :fields="applicationFields" />
     </section>
     <section class="section" aria-labelledby="notice-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 5).padStart(2, '0') }}</span><h2 id="notice-heading">주의사항</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 6).padStart(2, '0') }}</span><h2 id="notice-heading">주의사항</h2></header>
       <div class="information-card">
         <SkeletonLines v-if="loading" />
         <ul v-else class="notice-list" :style="{ fontSize: '18px', ...styleFor('notice') }">
