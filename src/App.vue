@@ -262,58 +262,16 @@ onMounted(load);
           :kind="selectedMedia[category.type]" :label="category.label" />
       </div>
     </section>
-    <section v-if="showSchedule" class="section studio-schedule" aria-labelledby="schedule-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 1).padStart(2, '0') }}</span><h2 id="schedule-heading">작업일정</h2></header>
-      <div class="information-card schedule-card">
-        <SkeletonLines v-if="loading" :lines="3" />
-        <template v-else-if="scheduleEntries.length">
-          <p class="schedule-legend"><span><i class="schedule-slot booked" aria-hidden="true"></i> 예약 완료</span><span><i class="schedule-slot" aria-hidden="true"></i> 예약 가능</span></p>
-          <ul class="schedule-months">
-            <li v-for="entry in scheduleEntries" :key="entry.number" class="schedule-month">
-              <span class="schedule-label">{{ entry.description }}</span>
-              <span class="schedule-slots" role="img" :aria-label="'전체 ' + entry.total + '슬롯 중 예약 완료 ' + entry.booked + '개, 예약 가능 ' + (entry.total - entry.booked) + '개'">
-                <span v-for="slot in entry.total" :key="slot" class="schedule-slot" :class="{ booked: slot <= entry.booked }" aria-hidden="true"></span>
-              </span>
-            </li>
-          </ul>
-        </template>
-        <p v-else>작업일정을 준비 중입니다.</p>
-      </div>
-    </section>
-
-    <section class="section studio-process" aria-labelledby="process-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + Number(showSchedule) + 1).padStart(2, '0') }}</span><h2 id="process-heading">작업 진행 방식</h2></header>
-      <div class="information-card process-card">
-        <div v-if="loading" class="process-steps" style="--step-count: 5" aria-busy="true">
-          <div v-for="step in 5" :key="step" class="process-step"><SkeletonLines :lines="2" /></div>
-        </div>
-        <ol v-else-if="processSteps.length" class="process-steps" :class="{ 'many-steps': processSteps.length > 6 }" :style="{ '--step-count': processSteps.length }">
-          <li v-for="step in processSteps" :key="step.number" class="process-step">
-            <span class="step-number">STEP {{ String(step.number).padStart(2, '0') }}</span>
-            <div class="step-content">
-            <p :style="styleFor('process_' + step.number)">{{ step.title }}</p>
-            <p v-if="step.revisions" class="step-revisions" :style="{ fontWeight: '700', ...styleFor('process_' + step.number + '_revisions') }">{{ step.revisions }}</p>
-            </div>
-          </li>
-        </ol>
-        <p v-else>작업 진행 방식을 준비 중입니다···</p>
-        <div class="revision-summary">
-          <span class="revision-label">수정 횟수</span>
-          <SkeletonLines v-if="loading" class="skeleton-revisions" :lines="1" />
-          <p v-else :style="{ fontWeight: '700', ...styleFor('process_revisions') }">{{ processRevisions }}</p>
-        </div>
-      </div>
-    </section>
-
     <section class="section" aria-labelledby="collaborators-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + Number(showSchedule) + 2).padStart(2, '0') }}</span><h2 id="collaborators-heading">협업작가</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 1).padStart(2, '0') }}</span><h2 id="collaborators-heading">협업작가</h2></header>
       <div v-if="loading" class="information-card"><SkeletonLines /></div>
       <div v-else class="collaborators-list">
         <CollaboratorCard v-for="artist in collaborators" :key="artist.id" :artist="artist" />
       </div>
     </section>
+
     <section class="section" aria-labelledby="pricing-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + Number(showSchedule) + 3).padStart(2, '0') }}</span><h2 id="pricing-heading">가격 안내</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 2).padStart(2, '0') }}</span><h2 id="pricing-heading">가격 안내</h2></header>
       <div class="information-card pricing-card">
         <table class="price-table" aria-labelledby="pricing-heading">
           <thead><tr><th scope="col">항목</th><th scope="col">가격</th></tr></thead>
@@ -333,6 +291,49 @@ onMounted(load);
             </template>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <section v-if="showSchedule" class="section studio-schedule" aria-labelledby="schedule-heading">
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 3).padStart(2, '0') }}</span><h2 id="schedule-heading">작업일정</h2></header>
+      <div class="information-card schedule-card">
+        <SkeletonLines v-if="loading" :lines="3" />
+        <template v-else-if="scheduleEntries.length">
+          <p class="schedule-legend"><span><i class="schedule-slot booked" aria-hidden="true"></i> 예약 완료</span><span><i class="schedule-slot" aria-hidden="true"></i> 예약 가능</span></p>
+          <ul class="schedule-months">
+            <li v-for="entry in scheduleEntries" :key="entry.number" class="schedule-month">
+              <span class="schedule-label">{{ entry.description }}</span>
+              <span class="schedule-slots" role="img" :aria-label="'전체 ' + entry.total + '슬롯 중 예약 완료 ' + entry.booked + '개, 예약 가능 ' + (entry.total - entry.booked) + '개'">
+                <span v-for="slot in entry.total" :key="slot" class="schedule-slot" :class="{ booked: slot <= entry.booked }" aria-hidden="true"></span>
+              </span>
+            </li>
+          </ul>
+        </template>
+        <p v-else>작업일정을 준비 중입니다.</p>
+      </div>
+    </section>
+
+    <section class="section studio-process" aria-labelledby="process-heading">
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + Number(showSchedule) + 3).padStart(2, '0') }}</span><h2 id="process-heading">작업 진행 방식</h2></header>
+      <div class="information-card process-card">
+        <div v-if="loading" class="process-steps" style="--step-count: 5" aria-busy="true">
+          <div v-for="step in 5" :key="step" class="process-step"><SkeletonLines :lines="2" /></div>
+        </div>
+        <ol v-else-if="processSteps.length" class="process-steps" :class="{ 'many-steps': processSteps.length > 6 }" :style="{ '--step-count': processSteps.length }">
+          <li v-for="step in processSteps" :key="step.number" class="process-step">
+            <span class="step-number">STEP {{ String(step.number).padStart(2, '0') }}</span>
+            <div class="step-content">
+            <p :style="styleFor('process_' + step.number)">{{ step.title }}</p>
+            <p v-if="step.revisions" class="step-revisions" :style="{ fontWeight: '700', ...styleFor('process_' + step.number + '_revisions') }">{{ step.revisions }}</p>
+            </div>
+          </li>
+        </ol>
+        <p v-else>작업 진행 방식을 준비 중입니다···</p>
+        <div class="revision-summary">
+          <span class="revision-label">수정 횟수</span>
+          <SkeletonLines v-if="loading" class="skeleton-revisions" :lines="1" />
+          <p v-else :style="{ fontWeight: '700', ...styleFor('process_revisions') }">{{ processRevisions }}</p>
+        </div>
       </div>
     </section>
     <section class="section" aria-labelledby="application-heading">
