@@ -48,11 +48,22 @@ const pageStyle = computed(() => {
   };
 });
 
-const scheduleMonths = computed(() => Array.from({ length: 12 }, (_, index) => {
-  const month = index + 1;
-  const slots = [...String(valueOf('schedule_' + month) ?? '')].filter(slot => slot === '●' || slot === '○');
-  return { month, slots, booked: slots.filter(slot => slot === '●').length };
-}).filter(entry => entry.slots.length));
+const scheduleEntries = computed(() => {
+  const numbers = new Set();
+  for (const item of items.value) {
+    const match = /^schedule_([1-9]\d*)_(desc|value)$/.exec(item?.type || '');
+    if (match) numbers.add(Number(match[1]));
+  }
+  return [...numbers].sort((a, b) => a - b).flatMap(number => {
+    const description = String(valueOf('schedule_' + number + '_desc') ?? '').trim();
+    const match = /^(\d+)\s*\/\s*(\d+)$/.exec(String(valueOf('schedule_' + number + '_value') ?? '').trim());
+    if (!description || !match) return [];
+    const booked = Number(match[1]);
+    const total = Number(match[2]);
+    if (!Number.isSafeInteger(booked) || !Number.isSafeInteger(total) || total < 1 || booked > total) return [];
+    return [{ number, description, booked, total }];
+  });
+});
 
 const processSteps = computed(() => {
   const steps = new Map();
@@ -252,13 +263,13 @@ onMounted(load);
       <header class="section-heading"><span class="number">{{ String(mediaSections.length + 1).padStart(2, '0') }}</span><h2 id="schedule-heading">작업일정</h2></header>
       <div class="information-card schedule-card">
         <SkeletonLines v-if="loading" :lines="3" />
-        <template v-else-if="scheduleMonths.length">
-          <p class="schedule-legend">● 예약 완료 · ○ 예약 가능</p>
+        <template v-else-if="scheduleEntries.length">
+          <p class="schedule-legend"><span><i class="schedule-slot booked" aria-hidden="true"></i> 예약 완료</span><span><i class="schedule-slot" aria-hidden="true"></i> 예약 가능</span></p>
           <ul class="schedule-months">
-            <li v-for="entry in scheduleMonths" :key="entry.month" class="schedule-month">
-              <span class="schedule-label">{{ entry.month }}월</span>
-              <span class="schedule-slots" role="img" :aria-label="'전체 ' + entry.slots.length + '슬롯 중 예약 완료 ' + entry.booked + '개, 예약 가능 ' + (entry.slots.length - entry.booked) + '개'">
-                <span v-for="(slot, index) in entry.slots" :key="index" class="schedule-slot" :class="{ booked: slot === '●' }" aria-hidden="true">{{ slot }}</span>
+            <li v-for="entry in scheduleEntries" :key="entry.number" class="schedule-month">
+              <span class="schedule-label">{{ entry.description }}</span>
+              <span class="schedule-slots" role="img" :aria-label="'전체 ' + entry.total + '슬롯 중 예약 완료 ' + entry.booked + '개, 예약 가능 ' + (entry.total - entry.booked) + '개'">
+                <span v-for="slot in entry.total" :key="slot" class="schedule-slot" :class="{ booked: slot <= entry.booked }" aria-hidden="true"></span>
               </span>
             </li>
           </ul>

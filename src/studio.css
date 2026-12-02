@@ -123,14 +123,16 @@ html:has(.studio-design), body:has(.studio-design) { background: #121013; color-
 }
 
 
-/* Monthly availability is managed with schedule_1 through schedule_12 in Sheets. */
-.page.studio-design .schedule-legend { margin: 0 0 20px; color: #bfb0b5; }
+/* Sheet descriptions and booked/total values; identical circles independent of font glyphs. */
+.page.studio-design .schedule-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 20px; color: #bfb0b5; }
+.schedule-legend > span { display: inline-flex; align-items: center; gap: 8px; }
 .schedule-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; margin: 0; padding: 0; list-style: none; }
-.schedule-month { display: flex; align-items: center; gap: 20px; min-width: 0; padding: 16px 0; border-bottom: 1px solid var(--studio-line); font-size: 18px; font-weight: 700; }
-.schedule-label { flex: 0 0 3em; }
-.schedule-slots { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
-.schedule-slot { color: #bfb0b5; line-height: 1.4; }
-.schedule-slot.booked { color: var(--accent-color); }
+.schedule-month { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; min-width: 0; padding: 16px 0; border-bottom: 1px solid var(--studio-line); font-size: 18px; font-weight: 700; }
+.schedule-label { min-width: 0; overflow-wrap: anywhere; }
+.schedule-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.schedule-slot { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; flex: 0 0 14px; border: 2px solid #bfb0b5; border-radius: 50%; background: transparent; }
+.schedule-slot.booked { border-color: var(--accent-color); background: var(--accent-color); }
 @media (max-width: 560px) {
-  .schedule-months { grid-template-columns: minmax(0, 1fr); }
+  .schedule-months { gap: 12px 16px; }
+  .schedule-month { flex-direction: column; align-items: flex-start; }
 }
