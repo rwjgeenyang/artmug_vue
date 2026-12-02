@@ -136,3 +136,8 @@ html:has(.studio-design), body:has(.studio-design) { background: #121013; color-
   .schedule-months { gap: 12px 16px; }
   .schedule-month { flex-direction: column; align-items: flex-start; }
 }
+
+/* Animate the profile placeholder without affecting its size or surrounding layout. */
+.page.studio-design .skeleton-avatar { animation: skeleton-avatar-pulse 1.6s ease-in-out infinite alternate; }
+@keyframes skeleton-avatar-pulse { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .page.studio-design .skeleton-avatar { animation: none; } }

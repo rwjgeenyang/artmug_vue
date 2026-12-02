@@ -48,6 +48,9 @@ const pageStyle = computed(() => {
   };
 });
 
+const showSchedule = computed(() => loading.value || [...valuesByType.value].some(([type, value]) =>
+  /^schedule_[1-9]\d*_desc$/.test(type) && String(value ?? '').trim()
+));
 const scheduleEntries = computed(() => {
   const numbers = new Set();
   for (const item of items.value) {
@@ -259,7 +262,7 @@ onMounted(load);
           :kind="selectedMedia[category.type]" :label="category.label" />
       </div>
     </section>
-    <section class="section studio-schedule" aria-labelledby="schedule-heading">
+    <section v-if="showSchedule" class="section studio-schedule" aria-labelledby="schedule-heading">
       <header class="section-heading"><span class="number">{{ String(mediaSections.length + 1).padStart(2, '0') }}</span><h2 id="schedule-heading">작업일정</h2></header>
       <div class="information-card schedule-card">
         <SkeletonLines v-if="loading" :lines="3" />
@@ -279,7 +282,7 @@ onMounted(load);
     </section>
 
     <section class="section studio-process" aria-labelledby="process-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 2).padStart(2, '0') }}</span><h2 id="process-heading">작업 진행 방식</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + Number(showSchedule) + 1).padStart(2, '0') }}</span><h2 id="process-heading">작업 진행 방식</h2></header>
       <div class="information-card process-card">
         <div v-if="loading" class="process-steps" style="--step-count: 5" aria-busy="true">
           <div v-for="step in 5" :key="step" class="process-step"><SkeletonLines :lines="2" /></div>
@@ -303,14 +306,14 @@ onMounted(load);
     </section>
 
     <section class="section" aria-labelledby="collaborators-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 3).padStart(2, '0') }}</span><h2 id="collaborators-heading">협업작가</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + Number(showSchedule) + 2).padStart(2, '0') }}</span><h2 id="collaborators-heading">협업작가</h2></header>
       <div v-if="loading" class="information-card"><SkeletonLines /></div>
       <div v-else class="collaborators-list">
         <CollaboratorCard v-for="artist in collaborators" :key="artist.id" :artist="artist" />
       </div>
     </section>
     <section class="section" aria-labelledby="pricing-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 4).padStart(2, '0') }}</span><h2 id="pricing-heading">가격 안내</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + Number(showSchedule) + 3).padStart(2, '0') }}</span><h2 id="pricing-heading">가격 안내</h2></header>
       <div class="information-card pricing-card">
         <table class="price-table" aria-labelledby="pricing-heading">
           <thead><tr><th scope="col">항목</th><th scope="col">가격</th></tr></thead>
@@ -333,12 +336,12 @@ onMounted(load);
       </div>
     </section>
     <section class="section" aria-labelledby="application-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 5).padStart(2, '0') }}</span><h2 id="application-heading">신청양식</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + Number(showSchedule) + 4).padStart(2, '0') }}</span><h2 id="application-heading">신청양식</h2></header>
       <div v-if="loading" class="information-card"><SkeletonLines /></div>
       <ApplicationForm v-else :fields="applicationFields" />
     </section>
     <section class="section" aria-labelledby="notice-heading">
-      <header class="section-heading"><span class="number">{{ String(mediaSections.length + 6).padStart(2, '0') }}</span><h2 id="notice-heading">주의사항</h2></header>
+      <header class="section-heading"><span class="number">{{ String(mediaSections.length + Number(showSchedule) + 5).padStart(2, '0') }}</span><h2 id="notice-heading">주의사항</h2></header>
       <div class="information-card">
         <SkeletonLines v-if="loading" />
         <ul v-else class="notice-list" :style="{ fontSize: '18px', ...styleFor('notice') }">

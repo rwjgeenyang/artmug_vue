@@ -11,5 +11,8 @@ defineProps({ lines: { type: Number, default: 3 } });
 
 <style scoped>
 .skeleton-lines { display: grid; gap: 12px; min-width: 0; padding: 4px 0; }
-.skeleton-bar { display: block; height: 16px; border-radius: 8px; background: #3d3d42; }
+.skeleton-bar { position: relative; display: block; height: 16px; border-radius: 8px; background: #3d3d42; overflow: hidden; }
+.skeleton-bar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #ffffff24, transparent); transform: translateX(-100%); animation: skeleton-shimmer 1.6s ease-in-out infinite; }
+@keyframes skeleton-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .skeleton-bar::after { animation: none; transform: none; opacity: .35; } }
 </style>
