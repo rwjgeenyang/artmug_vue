@@ -51,6 +51,7 @@ const pageStyle = computed(() => {
 const showSchedule = computed(() => loading.value || [...valuesByType.value].some(([type, value]) =>
   /^schedule_[1-9]\d*_desc$/.test(type) && String(value ?? '').trim()
 ));
+const scheduleDescription = computed(() => String(valueOf('schedule_desc') ?? '').trim());
 const scheduleEntries = computed(() => {
   const numbers = new Set();
   for (const item of items.value) {
@@ -300,6 +301,7 @@ onMounted(load);
         <SkeletonLines v-if="loading" :lines="3" />
         <template v-else-if="scheduleEntries.length">
           <p class="schedule-legend"><span><i class="schedule-slot booked" aria-hidden="true"></i> 예약 완료</span><span><i class="schedule-slot" aria-hidden="true"></i> 예약 가능</span></p>
+          <p v-if="scheduleDescription" class="schedule-description" :style="styleFor('schedule_desc')">{{ scheduleDescription }}</p>
           <ul class="schedule-months">
             <li v-for="entry in scheduleEntries" :key="entry.number" class="schedule-month">
               <span class="schedule-label">{{ entry.description }}</span>
