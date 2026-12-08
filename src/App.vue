@@ -143,7 +143,7 @@ const mediaSections = computed(() => categories.map(category => {
     return works.get(number);
   };
   for (const item of items.value) {
-    const variant = category.type === 'ingame' && /^ingame_([1-9]\d*)_gif_(.+)$/.exec(item?.type || '');
+    const variant = new RegExp('^' + category.type + '_([1-9]\\d*)_gif_(.+)$').exec(item?.type || '');
     if (variant) {
       const src = safeUrl(item.value);
       const label = variant[2].trim();
