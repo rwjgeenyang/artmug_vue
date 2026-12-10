@@ -21,11 +21,9 @@ const kind = ref('gif');
         <a v-if="artist.url" :href="artist.url" target="_blank" rel="noopener noreferrer">{{ artist.name }} ↗</a>
         <span v-else>{{ artist.name }}</span>
       </h3>
-      <p :style="artist.introStyle">{{ artist.intro || '작가님 소개가 들어갈 공간입니다.' }}</p>
+      <p :style="artist.introStyle">{{ artist.intro || '작가님 이름 클릭 시 페이지로 이동합니다.' }}</p>
       <div class="collaborator-note">
-        <p :style="artist.noteStyle">작가님 이름 클릭 시 페이지로 이동합니다.</p>
         <p v-if="artist.note" :style="artist.noteStyle">{{ artist.note }}</p>
-        <p v-if="!artist.url" :style="artist.noteStyle">아트머그 링크 등록 예정입니다.</p>
       </div>
     </div>
   </article>
