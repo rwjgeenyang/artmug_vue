@@ -80,7 +80,7 @@ function keyboard(event) {
       <div class="work-description-row">
       <SkeletonLines v-if="pending" class="description-skeleton" :lines="2" />
       <p v-else :style="{ fontSize: '18px', fontWeight: '700', ...current.descriptionStyle }">{{ current.description || '작품 설명을 준비 중입니다···' }}</p>
-      <div v-if="kind === 'gif' && gifVariants.length" class="gif-variants" role="group" aria-label="인게임 모션 선택">
+      <div v-if="kind === 'gif' && gifVariants.length" class="gif-variants" role="group" :aria-label="label + ' 모션 선택'">
         <button v-for="gif in gifVariants" :key="gif.label" type="button"
           :aria-pressed="selectedGif?.label === gif.label"
           @click="selectedVariants[current.number] = gif.label">{{ gif.label }}</button>
