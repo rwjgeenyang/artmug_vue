@@ -161,7 +161,8 @@ const mediaSections = computed(() => categories.map(category => {
   for (const work of works.values()) {
     if (work.gifVariants.length) work.gif = work.gifVariants[0].src;
   }
-  return { ...category, works: [...works.values()].sort((a, b) => b.number - a.number).map(work => ({ ...work, dateStyle: styleFor(category.type + '_' + work.number + '_date'), descriptionStyle: styleFor(category.type + '_' + work.number + '_description') })) };
+  const newestFirst = [...works.values()].sort((a, b) => b.number - a.number);
+  return { ...category, works: newestFirst.map(work => ({ ...work, dateStyle: styleFor(category.type + '_' + work.number + '_date'), descriptionStyle: styleFor(category.type + '_' + work.number + '_description') })) };
 }).filter(category => category.type === 'broadcast' || category.works.some(work => work.gif || work.youtube)).map((category, index) => ({ ...category, number: String(index + 1).padStart(2, '0') })));
 
 const featuredGif = computed(() => safeUrl(valueOf('FEATURED_WORK_GIF')));
